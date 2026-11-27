@@ -1,71 +1,41 @@
+exports.handler = async (event) => {
+  const headers = {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store'
+  };
 
-exports.handler = async function(event) {
+  if (event.httpMethod === 'OPTIONS') {
+    return { statusCode: 204, headers: { ...headers, 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Allow-Methods': 'POST, OPTIONS' }, body: '' };
+  }
   if (event.httpMethod !== 'POST') {
-    return {
-      statusCode: 405,
-      body: 'Method not allowed'
-    };
+    return { statusCode: 405, headers, body: JSON.stringify({ success: false, error: 'Vain POST-pyynnöt sallitaan.' }) };
   }
 
   const gasUrl = process.env.GAS_WEB_APP_URL;
   const apiKey = process.env.GAS_API_KEY;
-
   if (!gasUrl || !apiKey) {
-    return {
-      statusCode: 500,
-      body: JSON.stringify({
-        success: false,
-        error: 'Palvelimen asetukset puuttuvat.'
-      })
-    };
+    return { statusCode: 500, headers, body: JSON.stringify({ success: false, error: 'Testipalvelimen asetukset puuttuvat.' }) };
+  }
+
+  let incoming;
+  try {
+    incoming = JSON.parse(event.body || '{}');
+  } catch (_) {
+    return { statusCode: 400, headers, body: JSON.stringify({ success: false, error: 'Virheellinen pyyntö.' }) };
   }
 
   try {
-    const incoming = JSON.parse(event.body || '{}');
-
-    const upstream = await fetch(gasUrl, {
+    const response = await fetch(gasUrl, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'text/plain;charset=utf-8'
-      },
-      body: JSON.stringify({
-        action: incoming.action,
-        data: incoming.data,
-        apiKey: apiKey
-      }),
-      redirect: 'follow'
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: incoming.action, data: incoming.data || {}, apiKey })
     });
-
-    const text = await upstream.text();
+    const text = await response.text();
     let result;
-
-    try {
-      result = JSON.parse(text);
-    } catch (_) {
-      throw new Error(
-        'Google Apps Script ei palauttanut JSON-vastausta. Tarkista käyttöönotto ja käyttöoikeudet.'
-      );
-    }
-
-    return {
-      statusCode: 200,
-      headers: {
-        'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': 'no-store'
-      },
-      body: JSON.stringify(result)
-    };
-
-  } catch (err) {
-    return {
-      statusCode: 502,
-      headers: {
-        'Content-Type': 'application/json; charset=utf-8'
-      },
-      body: JSON.stringify({
-        success: false,
-        error: err.message || 'Yhteysvirhe.'
-      })
-    };
+    try { result = JSON.parse(text); }
+    catch (_) { throw new Error('Apps Script palautti odottamattoman vastauksen.'); }
+    return { statusCode: response.ok ? 200 : response.status, headers, body: JSON.stringify(result) };
+  } catch (error) {
+    return { statusCode: 502, headers, body: JSON.stringify({ success: false, error: error.message || 'Yhteys Apps Scriptiin epäonnistui.' }) };
   }
 };
