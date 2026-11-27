@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+  <base target="_top">
+  <meta charset="UTF-8">
+
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101311">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Suvimma">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/icons/icon-192.png">
+
+  <style>
+    :root {
+      --bg: #f2f4f1;
+      --card: #ffffff;
+      --dark: #202922;
+      --green: #a5d936;
+      --green-dark: #638e19;
+      --muted: #727b73;
+      --border: #e3e8e1;
+      --red: #c64b4b;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--dark);
+      font-family: Arial, sans-serif;
+      font-size: 15px;
+    }
+
+    .container {
+      max-width: 650px;
+      margin: auto;
+      padding: 20px 15px 45px;
+    }
+
+    header {
+      background: var(--dark);
+      color: white;
+      padding: 25px 20px;
+      border-radius: 18px;
+      margin-bottom: 20px;
+    }
+
+    .brand {
+      color: var(--green);
+      font-size: 12px;
+      font-weight: bold;
+      letter-spacing: 3px;
+    }
+
+    header h1 {
+      font-size: 27px;
+      margin: 9px 0;
+    }
+
+    header p {
+      color: #c5cec5;
+      font-size: 13px;
+      margin: 0;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 7px;
+      margin-bottom: 18px;
+    }
+
+    .tab {
+      border: 0;
+      padding: 13px 5px;
+      border-radius: 10px;
+      background: #e3e9df;
+      font-weight: bold;
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--dark);
+    }
+
+    .tab.active {
+      background: var(--green);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 15px;
+      padding: 19px;
+      margin-bottom: 15px;
+      border: 1px solid var(--border);
+    }
+
+    h2 {
+      font-size: 20px;
+      margin: 0 0 8px;
+    }
+
+    h3 {
+      font-size: 16px;
+      margin: 0 0 13px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+      margin-bottom: 17px;
+    }
+
+    label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="password"],
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-size: 16px;
+      background: white;
+      margin-bottom: 16px;
+    }
+
+    textarea {
+      min-height: 75px;
+      resize: vertical;
+    }
+
+    .name-card {
+      border-left: 4px solid var(--green);
+    }
+
+    .question {
+      margin-bottom: 24px;
+    }
+
+    .scale {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 7px;
+      margin-top: 11px;
+    }
+
+    .scale.ten {
+      grid-template-columns: repeat(6, 1fr);
+    }
+
+    .scale label {
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .scale input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .scale span {
+      display: flex;
+      min-height: 45px;
+      justify-content: center;
+      align-items: center;
+      border-radius: 9px;
+      background: #edf0eb;
+      font-size: 16px;
+      font-weight: bold;
+    }
+
+    .scale input:checked + span {
+      background: var(--green);
+      outline: 2px solid var(--green-dark);
+    }
+
+    .scale input:focus-visible + span {
+      outline: 3px solid #4779be;
+    }
+
+    .scale-hint {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 8px;
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-top: 12px;
+    }
+
+    .choice {
+      border: 1px solid var(--border);
+      padding: 13px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 0;
+      cursor: pointer;
+      font-weight: normal;
+    }
+
+    .choice input {
+      width: 19px;
+      height: 19px;
+      accent-color: var(--green-dark);
+    }
+
+    .primary {
+      width: 100%;
+      background: var(--green);
+      color: var(--dark);
+      border: none;
+      border-radius: 12px;
+      padding: 17px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .primary:disabled {
+      opacity: .5;
+      cursor: wait;
+    }
+
+    .secondary {
+      width: 100%;
+      background: var(--dark);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .status {
+      padding: 13px;
+      border-radius: 10px;
+      margin: 13px 0;
+      font-size: 14px;
+      display: none;
+      line-height: 1.5;
+    }
+
+    .success {
+      background: #e8f5d8;
+      color: #315b18;
+      display: block;
+    }
+
+    .error {
+      background: #fce6e6;
+      color: #8d2525;
+      display: block;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .note {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .dashboard-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      min-width: 480px;
+    }
+
+    .dashboard-table th,
+    .dashboard-table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .dashboard-table th {
+      background: #edf0eb;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+
+    .stat {
+      background: #edf0eb;
+      border-radius: 10px;
+      padding: 13px;
+    }
+
+    .stat strong {
+      font-size: 22px;
+      display: block;
+    }
+
+    .stat small {
+      color: var(--muted);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .coach-section {
+      margin-top: 20px;
+    }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 11px;
+      padding: 15px;
+    }
+
+    @media(max-width: 390px) {
+      .tab {
+        font-size: 10px;
+      }
+
+      .container {
+        padding: 12px 10px 30px;
+      }
+
+      .card {
+        padding: 15px;
+      }
+    }
+
+    /* LIIKENNEVALOT */
+    .traffic-green {
+      background: #d9f2df;
+      color: #176b35;
+    }
+
+    .traffic-yellow {
+      background: #fff0c2;
+      color: #805800;
+    }
+
+    .traffic-red {
+      background: #f9d7d7;
+      color: #a32222;
+    }
+
+    .traffic-pending {
+      background: #e8e8e8;
+      color: #555;
+    }
+
+    .traffic-badge {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 12px;
+      margin: 3px;
+      white-space: nowrap;
+    }
+
+    .traffic-card {
+      margin-top: 20px;
+      padding: 16px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+    }
+
+    .traffic-details {
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .traffic-note {
+      font-size: 12px;
+      color: #666;
+      line-height: 1.5;
+    }
+
+    .traffic-athlete {
+      padding: 13px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .traffic-athlete:last-child {
+      border-bottom: 0;
+    }
+
+    .traffic-athlete-name {
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+
+  
+    /* SUVIMMA PREMIUM / PERFORMANCE - tumma käyttöliittymä */
+    :root {
+      color-scheme: dark;
+      --bg: #101311;
+      --card: #1b211d;
+      --dark: #f4f6f2;
+      --green: #b8ed70;
+      --green-dark: #789f3e;
+      --muted: #a4afa6;
+      --border: #303a32;
+      --red: #ef7777;
+      --surface-2: #222a24;
+    }
+    body {
+      background: radial-gradient(ellipse at top, #202921 0%, #101311 48%, #0c0f0d 100%);
+      color: #f4f6f2;
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+      min-height: 100vh;
+    }
+    .container { max-width: 720px; padding: 18px 15px 48px; }
+    header {
+      background: linear-gradient(135deg, #202a22 0%, #121713 75%);
+      border: 1px solid #354239; border-radius: 22px;
+      padding: 26px 22px; box-shadow: 0 16px 42px rgba(0,0,0,.25);
+      position: relative; overflow: hidden;
+    }
+    header::after {
+      content: ""; position: absolute; width: 150px; height: 150px;
+      right: -58px; top: -68px; border: 22px solid rgba(184,237,112,.10);
+      border-radius: 50%; pointer-events: none;
+    }
+    .brand { color: var(--green); letter-spacing: 4px; font-size: 13px; }
+    header h1 { color: #fff; letter-spacing: .7px; font-size: clamp(23px, 5vw, 30px); }
+    header p { color: #aab5ac; }
+    .tabs { gap: 8px; }
+    .tab { background: #202822; color: #cbd4cc; border: 1px solid #354138; border-radius: 12px; padding: 14px 6px; transition: .18s ease; }
+    .tab.active { background: var(--green); color: #121810; border-color: var(--green); box-shadow: 0 5px 18px rgba(184,237,112,.15); }
+    .card { background: linear-gradient(160deg, #202822 0%, #191f1b 100%); border: 1px solid #303b33; border-radius: 18px; box-shadow: 0 10px 28px rgba(0,0,0,.16); padding: 20px; }
+    h2, h3, label { color: #f1f4ef; }
+    .subtitle, .note, .scale-hint { color: #a4afa6; }
+    input[type="text"], input[type="number"], input[type="password"], textarea {
+      color: #f4f6f2; background: #111713; border: 1px solid #3a473d; border-radius: 12px;
+    }
+    input::placeholder, textarea::placeholder { color: #78847a; }
+    input:focus, textarea:focus { outline: 2px solid rgba(184,237,112,.45); border-color: var(--green); }
+    .scale span, .choice { color: #e9eee8; background: #252e27; border: 1px solid #3a473d; border-radius: 11px; }
+    .scale input:checked + span { color: #111810; background: var(--green); border-color: var(--green); outline: 2px solid rgba(184,237,112,.22); }
+    .choice input { accent-color: var(--green); }
+    .primary { background: linear-gradient(110deg, #c7f58a, #a9df5c); color: #111810; border-radius: 13px; box-shadow: 0 8px 22px rgba(184,237,112,.13); }
+    .secondary { background: #303b33; color: #f4f6f2; border: 1px solid #465449; }
+    .status { border: 1px solid transparent; }
+    .success { background: #1e3423; color: #c7f58a; border-color: #456b38; }
+    .error { background: #3a2222; color: #ffb5b5; border-color: #754040; }
+    .dashboard-table th, .dashboard-table td { border-color: #344037; color: #e9eee8; }
+    .dashboard-table th { color: #b8ed70; }
+    a { color: #c7f58a; }
+    button { transition: transform .15s ease, filter .15s ease; }
+    button:active { transform: scale(.985); }
+    @media (max-width: 420px) {
+      .container { padding: 12px 11px 36px; }
+      header { padding: 22px 18px; }
+      .card { padding: 16px; }
+      .tab { font-size: 11px; }
+    }
+
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <header>
+    <div class="brand">SUVIMMA</div>
+    <h1>VALMENNUSSEURANTA</h1>
+    <p>Hyvinvointi • Palautuminen • Harjoittelu</p>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active"
+            onclick="showPage('daily', this)">
+      PÄIVITTÄINEN
+    </button>
+
+    <button class="tab"
+            onclick="showPage('workout', this)">
+      HARJOITUS
+    </button>
+
+    <button class="tab"
+            onclick="showPage('coach', this)">
+      VALMENTAJA
+    </button>
+  </div>
+
+  <!-- YHTEINEN URHEILIJAN NIMI -->
+
+  <div id="athleteNameCard" class="card name-card">
+    <label for="athleteName">Urheilijan nimi</label>
+
+    <input type="text"
+           id="athleteName"
+           placeholder="Kirjoita etu- ja sukunimi"
+           maxlength="100"
+           autocomplete="name">
+  </div>
+
+  <!-- PÄIVITTÄINEN KYSELY -->
+
+  <section id="dailyPage">
+
+    <div class="card">
+      <h2>Päivittäinen palautuminen</h2>
+
+      <p class="subtitle">
+        Täytä kysely aamulla. Arvioi tämänhetkistä
+        oloasi ja viime yön unta.
+      </p>
+
+      <div class="question">
+        <label>Miten hyvin nukuit viime yönä?</label>
+
+        <div class="scale">
+          <label><input type="radio" name="sleepQuality" value="1"><span>1</span></label>
+          <label><input type="radio" name="sleepQuality" value="2"><span>2</span></label>
+          <label><input type="radio" name="sleepQuality" value="3"><span>3</span></label>
+          <label><input type="radio" name="sleepQuality" value="4"><span>4</span></label>
+          <label><input type="radio" name="sleepQuality" value="5"><span>5</span></label>
+        </div>
+
+        <div class="scale-hint">
+          <span>Erittäin huonosti</span>
+          <span>Erittäin hyvin</span>
+        </div>
+      </div>
+
+      <div class="question">
+        <label for="sleepHours">
+          Kuinka monta tuntia nukuit?
+        </label>
+
+        <input type="number"
+               id="sleepHours"
+               min="0"
+               max="24"
+               step="0.5"
+               placeholder="Esim. 7.5">
+      </div>
+
+      <div class="question">
+        <label>
+          Kuinka matalaksi koet stressitasosi?
+        </label>
+
+        <div class="scale">
+          <label><input type="radio" name="stress" value="1"><span>1</span></label>
+          <label><input type="radio" name="stress" value="2"><span>2</span></label>
+          <label><input type="radio" name="stress" value="3"><span>3</span></label>
+          <label><input type="radio" name="stress" value="4"><span>4</span></label>
+          <label><input type="radio" name="stress" value="5"><span>5</span></label>
+        </div>
+
+        <div class="scale-hint">
+          <span>Erittäin korkea stressi</span>
+          <span>Erittäin matala stressi</span>
+        </div>
+      </div>
+
+      <div class="question">
+        <label>
+          Kuinka virkeäksi tunnet olosi tänään?
+        </label>
+
+        <div class="scale">
+          <label><input type="radio" name="energy" value="1"><span>1</span></label>
+          <label><input type="radio" name="energy" value="2"><span>2</span></label>
+          <label><input type="radio" name="energy" value="3"><span>3</span></label>
+          <label><input type="radio" name="energy" value="4"><span>4</span></label>
+          <label><input type="radio" name="energy" value="5"><span>5</span></label>
+        </div>
+
+        <div class="scale-hint">
+          <span>Erittäin väsynyt</span>
+          <span>Erittäin virkeä</span>
+        </div>
+      </div>
+
+      <div class="question">
+        <label>
+          Kuinka vähäistä lihaskipusi on?
+        </label>
+
+        <div class="scale">
+          <label><input type="radio" name="musclePain" value="1"><span>1</span></label>
+          <label><input type="radio" name="musclePain" value="2"><span>2</span></label>
+          <label><input type="radio" name="musclePain" value="3"><span>3</span></label>
+          <label><input type="radio" name="musclePain" value="4"><span>4</span></label>
+          <label><input type="radio" name="musclePain" value="5"><span>5</span></label>
+        </div>
+
+        <div class="scale-hint">
+          <span>Paljon lihaskipua</span>
+          <span>Ei lihaskipua</span>
+        </div>
+      </div>
+
+      <div class="question">
+        <label>
+          Onko sinulla kipuja tai muita tuntemuksia
+          nivelissä tai kehossa tänään?
+        </label>
+
+        <div class="choices">
+
+          <label class="choice">
+            <input type="checkbox"
+                   id="noJointPain"
+                   onchange="toggleNoPain()">
+            Ei tuntemuksia
+          </label>
+
+          <label class="choice">
+            <input type="checkbox"
+                   name="jointArea"
+                   value="Polvi"
+                   onchange="toggleJoint()">
+            Polvi
+          </label>
+
+          <label class="choice">
+            <input type="checkbox"
+                   name="jointArea"
+                   value="Lonkka"
+                   onchange="toggleJoint()">
+            Lonkka
+          </label>
+
+          <label class="choice">
+            <input type="checkbox"
+                   name="jointArea"
+                   value="Olkapää"
+                   onchange="toggleJoint()">
+            Olkapää
+          </label>
+
+          <label class="choice">
+            <input type="checkbox"
+                   name="jointArea"
+                   value="Selkä"
+                   onchange="toggleJoint()">
+            Selkä
+          </label>
+
+          <label class="choice">
+            <input type="checkbox"
+                   name="jointArea"
+                   value="Muu"
+                   onchange="toggleJoint()">
+            Muu
+          </label>
+
+        </div>
+
+        <div id="jointDetails" class="hidden">
+
+          <div style="margin-top:20px">
+            <label>
+              Kuinka voimakas tuntemus on?
+            </label>
+
+            <div class="scale">
+              <label><input type="radio" name="jointSeverity" value="1"><span>1</span></label>
+              <label><input type="radio" name="jointSeverity" value="2"><span>2</span></label>
+              <label><input type="radio" name="jointSeverity" value="3"><span>3</span></label>
+              <label><input type="radio" name="jointSeverity" value="4"><span>4</span></label>
+              <label><input type="radio" name="jointSeverity" value="5"><span>5</span></label>
+            </div>
+
+            <div class="scale-hint">
+              <span>Hyvin lievä</span>
+              <span>Erittäin voimakas</span>
+            </div>
+          </div>
+
+          <label for="jointNote" style="margin-top:18px">
+            Tarkennus (vapaaehtoinen)
+          </label>
+
+          <textarea id="jointNote"
+                    maxlength="500"
+                    placeholder="Esim. polvessa jäykkyyttä kyykätessä..."></textarea>
+        </div>
+      </div>
+
+      <div class="question">
+        <label>
+          Kuinka palautuneeksi tunnet itsesi?
+        </label>
+
+        <div class="scale">
+          <label><input type="radio" name="recovery" value="1"><span>1</span></label>
+          <label><input type="radio" name="recovery" value="2"><span>2</span></label>
+          <label><input type="radio" name="recovery" value="3"><span>3</span></label>
+          <label><input type="radio" name="recovery" value="4"><span>4</span></label>
+          <label><input type="radio" name="recovery" value="5"><span>5</span></label>
+        </div>
+
+        <div class="scale-hint">
+          <span>Huonosti palautunut</span>
+          <span>Hyvin palautunut</span>
+        </div>
+      </div>
+
+      <div class="question">
+        <label>
+          Kuinka motivoitunut olet harjoittelemaan?
+        </label>
+
+        <div class="scale">
+          <label><input type="radio" name="motivation" value="1"><span>1</span></label>
+          <label><input type="radio" name="motivation" value="2"><span>2</span></label>
+          <label><input type="radio" name="motivation" value="3"><span>3</span></label>
+          <label><input type="radio" name="motivation" value="4"><span>4</span></label>
+          <label><input type="radio" name="motivation" value="5"><span>5</span></label>
+        </div>
+
+        <div class="scale-hint">
+          <span>Ei motivaatiota</span>
+          <span>Erittäin motivoitunut</span>
+        </div>
+      </div>
+
+      <div id="dailyStatus" class="status"></div>
+
+      <button class="primary"
+              id="dailyButton"
+              onclick="saveDaily()">
+        TALLENNA VASTAUKSET
+      </button>
+
+    </div>
+  </section>
+
+  <!-- HARJOITUSKYSELY -->
+
+  <section id="workoutPage" class="hidden">
+
+    <div class="card">
+      <h2>Harjoituksen jälkeinen kysely</h2>
+
+      <p class="subtitle">
+        Täytä jokaisen harjoituksen jälkeen.
+        Arvioi koko harjoituksen rasittavuutta.
+      </p>
+
+      <div class="question">
+        <label>
+          Kuinka kuormittavaksi koit harjoituksen?
+        </label>
+
+        <div class="scale ten">
+          <label><input type="radio" name="rpe" value="0"><span>0</span></label>
+          <label><input type="radio" name="rpe" value="1"><span>1</span></label>
+          <label><input type="radio" name="rpe" value="2"><span>2</span></label>
+          <label><input type="radio" name="rpe" value="3"><span>3</span></label>
+          <label><input type="radio" name="rpe" value="4"><span>4</span></label>
+          <label><input type="radio" name="rpe" value="5"><span>5</span></label>
+          <label><input type="radio" name="rpe" value="6"><span>6</span></label>
+          <label><input type="radio" name="rpe" value="7"><span>7</span></label>
+          <label><input type="radio" name="rpe" value="8"><span>8</span></label>
+          <label><input type="radio" name="rpe" value="9"><span>9</span></label>
+          <label><input type="radio" name="rpe" value="10"><span>10</span></label>
+        </div>
+
+        <div class="scale-hint">
+          <span>0 = Ei rasitusta</span>
+          <span>10 = Maksimaalinen</span>
+        </div>
+      </div>
+
+      <div class="question">
+        <label for="duration">
+          Harjoituksen kesto (minuuttia)
+        </label>
+
+        <input type="number"
+               id="duration"
+               min="1"
+               max="1440"
+               step="1"
+               placeholder="Esim. 60">
+      </div>
+
+      <div id="workoutStatus" class="status"></div>
+
+      <button class="primary"
+              id="workoutButton"
+              onclick="saveWorkout()">
+        TALLENNA HARJOITUS
+      </button>
+
+      <p class="note">
+        Harjoituskuormitus lasketaan automaattisesti:
+        RPE × harjoituksen kesto.
+      </p>
+    </div>
+  </section>
+
+  <!-- VALMENTAJAN NÄKYMÄ -->
+
+  <section id="coachPage" class="hidden">
+
+    <div class="card">
+      <h2>Valmentajan näkymä</h2>
+
+      <p class="subtitle">
+        Näet urheilijoiden vastaukset ja
+        seitsemän päivän keskiarvot.
+      </p>
+
+      <label for="coachPin">Valmentajan PIN-koodi</label>
+
+      <input type="password"
+             id="coachPin"
+             placeholder="PIN-koodi">
+
+      <button class="secondary"
+              onclick="loadCoach()">
+        AVAA VALMENTAJAN NÄKYMÄ
+      </button>
+
+      <div id="coachStatus" class="status"></div>
+    </div>
+
+    <div id="dashboard" class="hidden">
+
+      <div class="card">
+        <h3>Yhteenveto</h3>
+
+        <div class="stats">
+          <div class="stat">
+            <strong id="athleteCount">0</strong>
+            <small>Urheilijaa</small>
+          </div>
+
+          <div class="stat">
+            <strong id="dailyCount">0</strong>
+            <small>Päivittäistä vastausta</small>
+          </div>
+
+          <div class="stat">
+            <strong id="workoutCount">0</strong>
+            <small>Harjoitusta</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="card coach-section">
+        <h3>Palautumisen liikennevalot</h3>
+        <p class="traffic-note">
+          Vertailu tehdään urheilijan omaan liukuvaan 28 päivän lähtötasoon.
+          Lähtötaso muodostuu, kun aiempia vastauksia on vähintään 14.
+          Uusin vastaus ei sisälly omaan vertailutasoonsa.
+        </p>
+        <div id="trafficTable" class="traffic-details">
+          <p class="note">Liikennevalot näytetään, kun lähtötasoa on riittävästi.</p>
+        </div>
+      </div>
+
+      <div class="card coach-section">
+        <h3>Urheilijoiden viimeisimmät vastaukset</h3>
+
+        <div class="table-wrap">
+          <table class="dashboard-table">
+            <thead>
+              <tr>
+                <th>Urheilija</th>
+                <th>Ryhmä</th>
+                <th>Päivä</th>
+                <th>Palautuminen</th>
+                <th>Virkeys</th>
+                <th>Stressi</th>
+              </tr>
+            </thead>
+
+            <tbody id="latestTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card coach-section">
+        <h3>7 päivän keskiarvot</h3>
+
+        <p class="note">
+          Keskiarvot lasketaan vastatuista kyselyistä
+          viimeisen seitsemän vuorokauden ajalta.
+          Puuttuvia päiviä ei lasketa nolliksi.
+        </p>
+
+        <div class="table-wrap">
+          <table class="dashboard-table">
+            <thead>
+              <tr>
+                <th>Urheilija</th>
+                <th>Uni</th>
+                <th>Stressi</th>
+                <th>Virkeys</th>
+                <th>Lihaskipu</th>
+                <th>Palautuminen</th>
+                <th>Motivaatio</th>
+                <th>Unet h</th>
+                <th>Nivelkipu</th>
+              </tr>
+            </thead>
+
+            <tbody id="averageTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card coach-section">
+        <h3>Viimeisimmät harjoitukset</h3>
+
+        <div class="table-wrap">
+          <table class="dashboard-table">
+            <thead>
+              <tr>
+                <th>Urheilija</th>
+                <th>Päivä</th>
+                <th>RPE</th>
+                <th>Kesto</th>
+                <th>Kuormitus</th>
+              </tr>
+            </thead>
+
+            <tbody id="workoutTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <footer>
+    SUVIMMA • VALMENNUSSEURANTA
+  </footer>
+
+</div>
+
+<script>
+
+
+  // Yhteys Netlify Function -välityspalvelun kautta Google Sheetsiin.
+  async function callApi(action, data) {
+    const response = await fetch('/.netlify/functions/api', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, data })
+    });
+    let result;
+    try { result = await response.json(); }
+    catch (e) { throw new Error('Palvelin ei palauttanut luettavaa vastausta.'); }
+    if (!response.ok || !result.success) throw new Error(result.error || 'Pyyntö epäonnistui.');
+    return result.data;
+  }
+
+  // SIVUN VAIHTO
+
+  function showPage(page, button) {
+
+    document.getElementById('dailyPage')
+      .classList.toggle('hidden', page !== 'daily');
+
+    document.getElementById('workoutPage')
+      .classList.toggle('hidden', page !== 'workout');
+
+    document.getElementById('coachPage')
+      .classList.toggle('hidden', page !== 'coach');
+
+    document.getElementById('athleteNameCard')
+      .classList.toggle('hidden', page === 'coach');
+
+    document.querySelectorAll('.tab')
+      .forEach(tab => tab.classList.remove('active'));
+
+    button.classList.add('active');
+  }
+
+  function getName() {
+    return document.getElementById('athleteName')
+      .value.trim();
+  }
+
+  function getRadio(name) {
+    const selected = document.querySelector(
+      'input[name="' + name + '"]:checked'
+    );
+
+    return selected ? selected.value : null;
+  }
+
+  function getAreas() {
+    return Array.from(
+      document.querySelectorAll(
+        'input[name="jointArea"]:checked'
+      )
+    ).map(input => input.value);
+  }
+
+  function setStatus(id, message, type) {
+    const element = document.getElementById(id);
+
+    element.textContent = message;
+    element.className = 'status ' + type;
+  }
+
+  function clearStatus(id) {
+    const element = document.getElementById(id);
+    element.textContent = '';
+    element.className = 'status';
+  }
+
+  // NIVELTUNTEMUSTEN VALINNAT
+
+  function toggleNoPain() {
+    const noPain = document.getElementById('noJointPain');
+
+    if (noPain.checked) {
+      document.querySelectorAll(
+        'input[name="jointArea"]'
+      ).forEach(input => input.checked = false);
+    }
+
+    toggleJoint();
+  }
+
+  function toggleJoint() {
+    const areas = getAreas();
+
+    if (areas.length) {
+      document.getElementById('noJointPain').checked = false;
+    }
+
+    document.getElementById('jointDetails')
+      .classList.toggle('hidden', areas.length === 0);
+
+    if (!areas.length) {
+      document.querySelectorAll(
+        'input[name="jointSeverity"]'
+      ).forEach(input => input.checked = false);
+
+      document.getElementById('jointNote').value = '';
+    }
+  }
+
+  // PÄIVITTÄINEN KYSELY
+
+  function saveDaily() {
+
+    clearStatus('dailyStatus');
+
+    const button = document.getElementById('dailyButton');
+
+    const name = getName();
+    const sleepHours = document.getElementById('sleepHours').value;
+    const areas = getAreas();
+
+    const data = {
+      name: name,
+      sleepQuality: getRadio('sleepQuality'),
+      sleepHours: sleepHours,
+      stress: getRadio('stress'),
+      energy: getRadio('energy'),
+      musclePain: getRadio('musclePain'),
+      jointAreas: areas,
+      jointSeverity: areas.length
+        ? getRadio('jointSeverity')
+        : null,
+      jointNote: document.getElementById('jointNote').value,
+      recovery: getRadio('recovery'),
+      motivation: getRadio('motivation')
+    };
+
+    const required = [
+      data.sleepQuality,
+      data.stress,
+      data.energy,
+      data.musclePain,
+      data.recovery,
+      data.motivation
+    ];
+
+    if (!name) {
+      setStatus(
+        'dailyStatus',
+        'Kirjoita ensin nimesi.',
+        'error'
+      );
+      return;
+    }
+
+    if (required.some(value => value === null) ||
+        sleepHours === '') {
+      setStatus(
+        'dailyStatus',
+        'Täytä kaikki päivittäisen kyselyn kohdat.',
+        'error'
+      );
+      return;
+    }
+
+    if (areas.length && !data.jointSeverity) {
+      setStatus(
+        'dailyStatus',
+        'Valitse nivelten tuntemuksen voimakkuus.',
+        'error'
+      );
+      return;
+    }
+
+    if (!areas.length &&
+        !document.getElementById('noJointPain').checked) {
+      setStatus(
+        'dailyStatus',
+        'Valitse nivelten tuntemuksista joko Ei tuntemuksia tai vähintään yksi kehonalue.',
+        'error'
+      );
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = 'TALLENNETAAN...';
+
+    callApi('submitDaily', data)
+      .then(function(result) {
+        setStatus('dailyStatus', result.message, 'success');
+        document.querySelectorAll('#dailyPage input[type="radio"], #dailyPage input[type="checkbox"]').forEach(input => input.checked = false);
+        document.getElementById('sleepHours').value = '';
+        document.getElementById('jointNote').value = '';
+        document.getElementById('jointDetails').classList.add('hidden');
+      })
+      .catch(function(error) {
+        setStatus('dailyStatus', error.message || 'Tallennus epäonnistui.', 'error');
+      })
+      .finally(function() {
+        button.disabled = false;
+        button.textContent = 'TALLENNA VASTAUKSET';
+      });
+  }
+
+  // HARJOITUSKYSELY
+
+  function saveWorkout() {
+
+    clearStatus('workoutStatus');
+
+    const button = document.getElementById('workoutButton');
+
+    const name = getName();
+    const rpe = getRadio('rpe');
+    const duration = document.getElementById('duration').value;
+
+    if (!name || rpe === null || duration === '') {
+      setStatus(
+        'workoutStatus',
+        'Täytä nimi, RPE ja harjoituksen kesto.',
+        'error'
+      );
+      return;
+    }
+
+    const data = {
+      name: name,
+      rpe: rpe,
+      duration: duration
+    };
+
+    button.disabled = true;
+    button.textContent = 'TALLENNETAAN...';
+
+    callApi('submitWorkout', data)
+      .then(function(result) {
+        setStatus('workoutStatus', result.message + ' Kuormitus: ' + result.load + ' AU.', 'success');
+        document.querySelectorAll('input[name="rpe"]').forEach(input => input.checked = false);
+        document.getElementById('duration').value = '';
+      })
+      .catch(function(error) {
+        setStatus('workoutStatus', error.message || 'Tallennus epäonnistui.', 'error');
+      })
+      .finally(function() {
+        button.disabled = false;
+        button.textContent = 'TALLENNA HARJOITUS';
+      });
+  }
+
+  // VALMENTAJAN NÄKYMÄ
+
+  function loadCoach() {
+
+    clearStatus('coachStatus');
+
+    const pin = document.getElementById('coachPin').value;
+
+    if (!pin) {
+      setStatus(
+        'coachStatus',
+        'Anna PIN-koodi.',
+        'error'
+      );
+      return;
+    }
+
+    setStatus(
+      'coachStatus',
+      'Haetaan tietoja...',
+      'success'
+    );
+
+    callApi('getCoachData', { pin: pin })
+      .then(function(data) {
+        setStatus('coachStatus', 'Tiedot ladattu onnistuneesti.', 'success');
+        renderDashboard(data);
+      })
+      .catch(function(error) {
+        document.getElementById('dashboard').classList.add('hidden');
+        setStatus('coachStatus', error.message || 'Tietojen haku epäonnistui.', 'error');
+      });
+  }
+
+  function safe(value) {
+    return String(value ?? '').replace(/[&<>"']/g, function(c) {
+      return {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[c];
+    });
+  }
+
+  function fmt(value) {
+    return value === null || value === undefined ||
+           !Number.isFinite(Number(value))
+      ? '–'
+      : Number(value).toFixed(1);
+  }
+
+  // LIIKENNEVALOJEN NÄYTTÄMINEN
+  function trafficClass(status) {
+    const value = String(status || '').toLowerCase();
+    if (value === 'green' || value === 'vihrea' || value === 'vihreä') {
+      return 'traffic-green';
+    }
+    if (value === 'yellow' || value === 'keltainen') {
+      return 'traffic-yellow';
+    }
+    if (value === 'red' || value === 'punainen') {
+      return 'traffic-red';
+    }
+    return 'traffic-pending';
+  }
+
+  function trafficLabel(status) {
+    const value = String(status || '').toLowerCase();
+    if (value === 'green' || value === 'vihrea' || value === 'vihreä') return 'Vihreä';
+    if (value === 'yellow' || value === 'keltainen') return 'Keltainen';
+    if (value === 'red' || value === 'punainen') return 'Punainen';
+    return 'Kerätään lähtötasoa';
+  }
+
+  function renderTraffic(data) {
+    const container = document.getElementById('trafficTable');
+
+    const athletes = (data.athletes || []).filter(a => a.latest);
+    if (!athletes.length) {
+      container.innerHTML = '<p class="note">Ei vielä urheilijoiden päivittäisiä vastauksia.</p>';
+      return;
+    }
+
+    container.innerHTML = athletes.map(a => {
+      const traffic = a.traffic || a.trafficLight || a.readiness || {};
+      const overall = traffic.overall || traffic.overallStatus || traffic.status || 'pending';
+      const jointStatus = traffic.jointStatus || traffic.joint || 'pending';
+
+      let metrics = traffic.metrics || traffic.variables || [];
+      if (!Array.isArray(metrics)) {
+        metrics = Object.keys(metrics).map(key => ({
+          key: key,
+          label: key,
+          ...(metrics[key] || {})
+        }));
+      }
+
+      const metricNames = {
+        sleepQuality: 'Uni',
+        sleepHours: 'Unen määrä',
+        stress: 'Stressi',
+        energy: 'Virkeys',
+        musclePain: 'Lihaskipu',
+        recovery: 'Palautuminen',
+        motivation: 'Motivaatio'
+      };
+
+      const metricHtml = metrics.map(m => {
+        const label = m.label || metricNames[m.key] || m.key || 'Muuttuja';
+        const status = m.status || m.traffic || 'pending';
+        const difference = m.difference ?? m.change ?? m.deviation;
+        const differenceText = difference === undefined || difference === null
+          ? ''
+          : ` (${Number(difference) > 0 ? '+' : ''}${fmt(difference)} vs. oma taso)`;
+        return `<span class="traffic-badge ${trafficClass(status)}">${safe(label)}: ${trafficLabel(status)}${safe(differenceText)}</span>`;
+      }).join('');
+
+      const jointText = traffic.jointLabel || traffic.jointMessage ||
+        (jointStatus === 'green' ? 'Ei tuntemuksia' :
+         jointStatus === 'pending' ? 'Ei vielä vertailutietoa' : 'Kehon/nivelten tuntemukset');
+
+      return `
+        <div class="traffic-athlete">
+          <div class="traffic-athlete-name">${safe(a.name)}</div>
+          <div>
+            <span class="traffic-badge ${trafficClass(overall)}">
+              Kokonaistilanne: ${trafficLabel(overall)}
+            </span>
+            <span class="traffic-badge ${trafficClass(jointStatus)}">
+              Nivelet/keho: ${trafficLabel(jointStatus)}
+            </span>
+          </div>
+          <div class="traffic-details">${metricHtml || '<span class="traffic-badge traffic-pending">Muuttujakohtaisia tietoja ei saatavilla</span>'}</div>
+          <div class="traffic-note">${safe(jointText)}</div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function renderDashboard(data) {
+
+    document.getElementById('dashboard')
+      .classList.remove('hidden');
+
+    document.getElementById('athleteCount')
+      .textContent = data.athletes.length;
+
+    document.getElementById('dailyCount')
+      .textContent = data.dailyCount;
+
+    document.getElementById('workoutCount')
+      .textContent = data.workoutCount;
+
+    // PALAUTUMISEN LIIKENNEVALOT
+    renderTraffic(data);
+
+    // VIIMEISIMMÄT VASTAUKSET
+
+    document.getElementById('latestTable').innerHTML =
+      data.athletes.map(a => {
+
+        const latest = a.latest;
+
+        return `
+          <tr>
+            <td><strong>${safe(a.name)}</strong></td>
+            <td>${safe(a.group || '–')}</td>
+            <td>${safe(latest.date)}</td>
+            <td>${fmt(latest.recovery)}</td>
+            <td>${fmt(latest.energy)}</td>
+            <td>${fmt(latest.stress)}</td>
+          </tr>
+        `;
+
+      }).join('') || '<tr><td colspan="6">Ei vielä vastauksia.</td></tr>';
+
+    // 7 PÄIVÄN KESKIARVOT
+
+    document.getElementById('averageTable').innerHTML =
+      data.athletes.map(a => {
+
+        const v = a.averages;
+
+        return `
+          <tr>
+            <td><strong>${safe(a.name)}</strong></td>
+            <td>${fmt(v.sleepQuality)}</td>
+            <td>${fmt(v.stress)}</td>
+            <td>${fmt(v.energy)}</td>
+            <td>${fmt(v.musclePain)}</td>
+            <td>${fmt(v.recovery)}</td>
+            <td>${fmt(v.motivation)}</td>
+            <td>${fmt(v.sleepHours)}</td>
+            <td>${fmt(v.jointSeverity)}</td>
+          </tr>
+        `;
+
+      }).join('') || '<tr><td colspan="9">Ei vielä tietoja.</td></tr>';
+
+    // HARJOITUKSET
+
+    document.getElementById('workoutTable').innerHTML =
+      data.workouts.map(w => {
+
+        return `
+          <tr>
+            <td>${safe(w.name)}</td>
+            <td>${safe(w.date)}</td>
+            <td>${fmt(w.rpe)}</td>
+            <td>${safe(w.duration)} min</td>
+            <td><strong>${safe(w.load)} AU</strong></td>
+          </tr>
+        `;
+
+      }).join('') || '<tr><td colspan="5">Ei vielä harjoituksia.</td></tr>';
+
+  }
+
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/service-worker.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
