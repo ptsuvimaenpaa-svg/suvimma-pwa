@@ -484,6 +484,22 @@
       .tab { font-size: 11px; }
     }
 
+
+    .login-wrap { max-width: 460px; margin: 26px auto; }
+    .login-code { letter-spacing: 2px; text-transform: uppercase; }
+    .app-shell { display:none; }
+    .history-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .history-stat { background:#202a22; border:1px solid #3a473d; border-radius:13px; padding:14px; }
+    .history-stat strong { display:block; color:var(--green); font-size:23px; margin-top:5px; }
+    .history-stat small { color:#a4afa6; }
+    .client-row { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:12px 0; border-bottom:1px solid var(--border); }
+    .client-row:last-child { border-bottom:0; }
+    .small-btn { border:1px solid #465449; background:#303b33; color:#fff; padding:9px 12px; border-radius:9px; cursor:pointer; }
+    .danger-btn { border-color:#754040; background:#3a2222; }
+    .tabs { grid-template-columns:repeat(4,1fr); }
+    .tab { min-width:0; }
+    @media(max-width:420px){ .tab{font-size:10px;padding:12px 3px;} .history-grid{grid-template-columns:1fr 1fr;} }
+
   </style>
 </head>
 
@@ -497,33 +513,28 @@
     <p>Hyvinvointi • Palautuminen • Harjoittelu</p>
   </header>
 
+  <section id="loginPanel" class="card login-wrap">
+    <h2>Asiakaskirjautuminen</h2>
+    <p class="subtitle">Kirjaudu henkilökohtaisella Suvimma-asiakaskoodillasi.</p>
+    <label for="clientCode">Henkilökohtainen asiakaskoodi</label>
+    <input id="clientCode" class="login-code" type="password" maxlength="15" placeholder="SUVI-0000000000" autocomplete="one-time-code">
+    <button class="primary" id="loginButton" onclick="loginClient()">KIRJAUDU SISÄÄN</button>
+    <div id="loginStatus" class="status"></div>
+    <p class="note">Jos et ole saanut asiakaskoodia, pyydä se valmentajaltasi.</p>
+    <button class="secondary" type="button" style="margin-top:10px" onclick="showCoachLogin()">VALMENTAJAN KIRJAUTUMINEN</button>
+  </section>
+
+  <div id="appShell" class="app-shell">
   <div class="tabs">
-    <button class="tab active"
-            onclick="showPage('daily', this)">
-      PÄIVITTÄINEN
-    </button>
-
-    <button class="tab"
-            onclick="showPage('workout', this)">
-      HARJOITUS
-    </button>
-
-    <button class="tab"
-            onclick="showPage('coach', this)">
-      VALMENTAJA
-    </button>
+    <button class="tab active" onclick="showPage('daily', this)">PÄIVITTÄINEN</button>
+    <button class="tab" onclick="showPage('workout', this)">HARJOITUS</button>
+    <button class="tab" onclick="showPage('history', this)">OMAT TIEDOT</button>
+    <button class="tab" onclick="showPage('coach', this)">VALMENTAJA</button>
   </div>
 
-  <!-- YHTEINEN URHEILIJAN NIMI -->
-
-  <div id="athleteNameCard" class="card name-card">
-    <label for="athleteName">Urheilijan nimi</label>
-
-    <input type="text"
-           id="athleteName"
-           placeholder="Kirjoita etu- ja sukunimi"
-           maxlength="100"
-           autocomplete="name">
+  <div id="signedInBar" class="card" style="padding:12px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+    <span>Kirjautuneena: <strong id="signedInName"></strong></span>
+    <button class="small-btn" onclick="logoutClient()">Kirjaudu ulos</button>
   </div>
 
   <!-- PÄIVITTÄINEN KYSELY -->
@@ -827,12 +838,39 @@
     </div>
   </section>
 
+  <!-- ASIAKKAAN OMA HISTORIA -->
+  <section id="historyPage" class="hidden">
+    <div class="card">
+      <h2>Oma kehitys</h2>
+      <p class="subtitle">Omat palautumis- ja harjoitustietosi. Tiedot näkyvät vain sinulle kirjautumisen jälkeen.</p>
+      <button class="secondary" onclick="loadMyData()">PÄIVITÄ OMAT TIEDOT</button>
+      <div id="historyStatus" class="status"></div>
+    </div>
+    <div id="myDashboard" class="hidden">
+      <div class="card"><h3>Palautumisen keskiarvot</h3>
+        <div class="history-grid">
+          <div class="history-stat"><small>Palautuminen · 7 pv</small><strong id="avg7Recovery">–</strong></div>
+          <div class="history-stat"><small>Palautuminen · 28 pv</small><strong id="avg28Recovery">–</strong></div>
+          <div class="history-stat"><small>Virkeys · 7 pv</small><strong id="avg7Energy">–</strong></div>
+          <div class="history-stat"><small>Uni · 7 pv</small><strong id="avg7Sleep">–</strong></div>
+        </div>
+      </div>
+      <div class="card"><h3>Viimeisimmät päivittäiset vastaukset</h3>
+        <div class="table-wrap"><table class="dashboard-table"><thead><tr><th>Päivä</th><th>Uni</th><th>Virkeys</th><th>Palautuminen</th><th>Stressi</th></tr></thead><tbody id="myDailyTable"></tbody></table></div>
+      </div>
+      <div class="card"><h3>Omat harjoitukset</h3>
+        <div class="table-wrap"><table class="dashboard-table"><thead><tr><th>Päivä</th><th>RPE</th><th>Kesto</th><th>Kuormitus</th></tr></thead><tbody id="myWorkoutTable"></tbody></table></div>
+      </div>
+    </div>
+  </section>
+
   <!-- VALMENTAJAN NÄKYMÄ -->
 
   <section id="coachPage" class="hidden">
 
     <div class="card">
-      <h2>Valmentajan näkymä</h2>
+      <button class="small-btn" type="button" onclick="returnToClientLogin()">← Takaisin asiakaskirjautumiseen</button>
+      <h2 style="margin-top:14px">Valmentajan näkymä</h2>
 
       <p class="subtitle">
         Näet urheilijoiden vastaukset ja
@@ -851,6 +889,19 @@
       </button>
 
       <div id="coachStatus" class="status"></div>
+    </div>
+
+    <div id="clientAdmin" class="hidden">
+      <div class="card">
+        <h3>Asiakkaiden hallinta</h3>
+        <p class="note">Lisää asiakas ja luo henkilökohtainen kirjautumiskoodi. Koodi näytetään vain luontihetkellä.</p>
+        <label for="newClientName">Asiakkaan nimi</label><input id="newClientName" type="text" maxlength="100" placeholder="Etunimi Sukunimi">
+        <label for="newClientGroup">Ryhmä (vapaaehtoinen)</label><input id="newClientGroup" type="text" maxlength="100" placeholder="Esim. yksilövalmennus">
+        <button class="primary" onclick="createClient()">LUO ASIAKAS JA KOODI</button>
+        <div id="newClientStatus" class="status"></div>
+        <div id="createdCodeBox" class="hidden"></div>
+      </div>
+      <div class="card"><h3>Asiakasrekisteri</h3><button class="secondary" onclick="loadClients()">PÄIVITÄ ASIAKASLISTA</button><div id="clientList" style="margin-top:12px"></div></div>
     </div>
 
     <div id="dashboard" class="hidden">
@@ -965,17 +1016,18 @@
   <footer>
     SUVIMMA • VALMENNUSSEURANTA
   </footer>
+  </div> <!-- appShell -->
 
 </div>
 
 <script>
+  let clientToken = localStorage.getItem('suvimma_client_token') || '';
+  let clientName = localStorage.getItem('suvimma_client_name') || '';
+  let coachPin = '';
 
-
-  // Yhteys Netlify Function -välityspalvelun kautta Google Sheetsiin.
   async function callApi(action, data) {
     const response = await fetch('/.netlify/functions/api', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ action, data })
     });
     let result;
@@ -984,456 +1036,123 @@
     if (!response.ok || !result.success) throw new Error(result.error || 'Pyyntö epäonnistui.');
     return result.data;
   }
-
-  // SIVUN VAIHTO
-
-  function showPage(page, button) {
-
-    document.getElementById('dailyPage')
-      .classList.toggle('hidden', page !== 'daily');
-
-    document.getElementById('workoutPage')
-      .classList.toggle('hidden', page !== 'workout');
-
-    document.getElementById('coachPage')
-      .classList.toggle('hidden', page !== 'coach');
-
-    document.getElementById('athleteNameCard')
-      .classList.toggle('hidden', page === 'coach');
-
-    document.querySelectorAll('.tab')
-      .forEach(tab => tab.classList.remove('active'));
-
-    button.classList.add('active');
+  function safe(value) { return String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function fmt(value) { return value === null || value === undefined || !Number.isFinite(Number(value)) ? '–' : Number(value).toFixed(1); }
+  function setStatus(id, message, type) { const el=document.getElementById(id); el.textContent=message; el.className='status '+type; }
+  function clearStatus(id) { const el=document.getElementById(id); el.textContent=''; el.className='status'; }
+  function showLoggedIn() {
+    document.getElementById('loginPanel').style.display='none';
+    document.getElementById('appShell').style.display='block';
+    document.querySelector('#appShell .tabs').style.display='grid';
+    document.getElementById('signedInBar').style.display='flex';
+    document.getElementById('signedInName').textContent=clientName;
   }
-
-  function getName() {
-    return document.getElementById('athleteName')
-      .value.trim();
+  // Valmentaja pääsee PIN-kirjautumiseen ilman asiakkaan koodia.
+  function showCoachLogin() {
+    document.getElementById('loginPanel').style.display='none';
+    document.getElementById('appShell').style.display='block';
+    document.querySelector('#appShell .tabs').style.display='none';
+    document.getElementById('signedInBar').style.display='none';
+    ['daily','workout','history'].forEach(p => document.getElementById(p+'Page').classList.add('hidden'));
+    document.getElementById('coachPage').classList.remove('hidden');
+    document.getElementById('dashboard').classList.add('hidden');
+    document.getElementById('clientAdmin').classList.add('hidden');
   }
-
-  function getRadio(name) {
-    const selected = document.querySelector(
-      'input[name="' + name + '"]:checked'
-    );
-
-    return selected ? selected.value : null;
-  }
-
-  function getAreas() {
-    return Array.from(
-      document.querySelectorAll(
-        'input[name="jointArea"]:checked'
-      )
-    ).map(input => input.value);
-  }
-
-  function setStatus(id, message, type) {
-    const element = document.getElementById(id);
-
-    element.textContent = message;
-    element.className = 'status ' + type;
-  }
-
-  function clearStatus(id) {
-    const element = document.getElementById(id);
-    element.textContent = '';
-    element.className = 'status';
-  }
-
-  // NIVELTUNTEMUSTEN VALINNAT
-
-  function toggleNoPain() {
-    const noPain = document.getElementById('noJointPain');
-
-    if (noPain.checked) {
-      document.querySelectorAll(
-        'input[name="jointArea"]'
-      ).forEach(input => input.checked = false);
-    }
-
-    toggleJoint();
-  }
-
-  function toggleJoint() {
-    const areas = getAreas();
-
-    if (areas.length) {
-      document.getElementById('noJointPain').checked = false;
-    }
-
-    document.getElementById('jointDetails')
-      .classList.toggle('hidden', areas.length === 0);
-
-    if (!areas.length) {
-      document.querySelectorAll(
-        'input[name="jointSeverity"]'
-      ).forEach(input => input.checked = false);
-
-      document.getElementById('jointNote').value = '';
-    }
-  }
-
-  // PÄIVITTÄINEN KYSELY
-
-  function saveDaily() {
-
-    clearStatus('dailyStatus');
-
-    const button = document.getElementById('dailyButton');
-
-    const name = getName();
-    const sleepHours = document.getElementById('sleepHours').value;
-    const areas = getAreas();
-
-    const data = {
-      name: name,
-      sleepQuality: getRadio('sleepQuality'),
-      sleepHours: sleepHours,
-      stress: getRadio('stress'),
-      energy: getRadio('energy'),
-      musclePain: getRadio('musclePain'),
-      jointAreas: areas,
-      jointSeverity: areas.length
-        ? getRadio('jointSeverity')
-        : null,
-      jointNote: document.getElementById('jointNote').value,
-      recovery: getRadio('recovery'),
-      motivation: getRadio('motivation')
-    };
-
-    const required = [
-      data.sleepQuality,
-      data.stress,
-      data.energy,
-      data.musclePain,
-      data.recovery,
-      data.motivation
-    ];
-
-    if (!name) {
-      setStatus(
-        'dailyStatus',
-        'Kirjoita ensin nimesi.',
-        'error'
-      );
-      return;
-    }
-
-    if (required.some(value => value === null) ||
-        sleepHours === '') {
-      setStatus(
-        'dailyStatus',
-        'Täytä kaikki päivittäisen kyselyn kohdat.',
-        'error'
-      );
-      return;
-    }
-
-    if (areas.length && !data.jointSeverity) {
-      setStatus(
-        'dailyStatus',
-        'Valitse nivelten tuntemuksen voimakkuus.',
-        'error'
-      );
-      return;
-    }
-
-    if (!areas.length &&
-        !document.getElementById('noJointPain').checked) {
-      setStatus(
-        'dailyStatus',
-        'Valitse nivelten tuntemuksista joko Ei tuntemuksia tai vähintään yksi kehonalue.',
-        'error'
-      );
-      return;
-    }
-
-    button.disabled = true;
-    button.textContent = 'TALLENNETAAN...';
-
-    callApi('submitDaily', data)
-      .then(function(result) {
-        setStatus('dailyStatus', result.message, 'success');
-        document.querySelectorAll('#dailyPage input[type="radio"], #dailyPage input[type="checkbox"]').forEach(input => input.checked = false);
-        document.getElementById('sleepHours').value = '';
-        document.getElementById('jointNote').value = '';
-        document.getElementById('jointDetails').classList.add('hidden');
-      })
-      .catch(function(error) {
-        setStatus('dailyStatus', error.message || 'Tallennus epäonnistui.', 'error');
-      })
-      .finally(function() {
-        button.disabled = false;
-        button.textContent = 'TALLENNA VASTAUKSET';
-      });
-  }
-
-  // HARJOITUSKYSELY
-
-  function saveWorkout() {
-
-    clearStatus('workoutStatus');
-
-    const button = document.getElementById('workoutButton');
-
-    const name = getName();
-    const rpe = getRadio('rpe');
-    const duration = document.getElementById('duration').value;
-
-    if (!name || rpe === null || duration === '') {
-      setStatus(
-        'workoutStatus',
-        'Täytä nimi, RPE ja harjoituksen kesto.',
-        'error'
-      );
-      return;
-    }
-
-    const data = {
-      name: name,
-      rpe: rpe,
-      duration: duration
-    };
-
-    button.disabled = true;
-    button.textContent = 'TALLENNETAAN...';
-
-    callApi('submitWorkout', data)
-      .then(function(result) {
-        setStatus('workoutStatus', result.message + ' Kuormitus: ' + result.load + ' AU.', 'success');
-        document.querySelectorAll('input[name="rpe"]').forEach(input => input.checked = false);
-        document.getElementById('duration').value = '';
-      })
-      .catch(function(error) {
-        setStatus('workoutStatus', error.message || 'Tallennus epäonnistui.', 'error');
-      })
-      .finally(function() {
-        button.disabled = false;
-        button.textContent = 'TALLENNA HARJOITUS';
-      });
-  }
-
-  // VALMENTAJAN NÄKYMÄ
-
-  function loadCoach() {
-
+  function returnToClientLogin() {
+    document.getElementById('appShell').style.display='none';
+    document.getElementById('loginPanel').style.display='block';
+    document.getElementById('coachPin').value='';
     clearStatus('coachStatus');
-
-    const pin = document.getElementById('coachPin').value;
-
-    if (!pin) {
-      setStatus(
-        'coachStatus',
-        'Anna PIN-koodi.',
-        'error'
-      );
-      return;
-    }
-
-    setStatus(
-      'coachStatus',
-      'Haetaan tietoja...',
-      'success'
-    );
-
-    callApi('getCoachData', { pin: pin })
-      .then(function(data) {
-        setStatus('coachStatus', 'Tiedot ladattu onnistuneesti.', 'success');
-        renderDashboard(data);
-      })
-      .catch(function(error) {
-        document.getElementById('dashboard').classList.add('hidden');
-        setStatus('coachStatus', error.message || 'Tietojen haku epäonnistui.', 'error');
-      });
+    document.getElementById('dashboard').classList.add('hidden');
+    document.getElementById('clientAdmin').classList.add('hidden');
   }
-
-  function safe(value) {
-    return String(value ?? '').replace(/[&<>"']/g, function(c) {
-      return {
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-      }[c];
-    });
+  function showLoggedOut() {
+    document.getElementById('loginPanel').style.display='block';
+    document.getElementById('appShell').style.display='none';
+    clientToken=''; clientName=''; localStorage.removeItem('suvimma_client_token'); localStorage.removeItem('suvimma_client_name');
   }
-
-  function fmt(value) {
-    return value === null || value === undefined ||
-           !Number.isFinite(Number(value))
-      ? '–'
-      : Number(value).toFixed(1);
+  async function loginClient() {
+    clearStatus('loginStatus');
+    const button=document.getElementById('loginButton');
+    const code=document.getElementById('clientCode').value.trim().toUpperCase();
+    if(!code){setStatus('loginStatus','Kirjoita asiakaskoodisi.','error');return;}
+    button.disabled=true; button.textContent='KIRJAUDUTAAN...';
+    try {
+      const result=await callApi('login',{code});
+      clientToken=result.token; clientName=result.name;
+      localStorage.setItem('suvimma_client_token',clientToken); localStorage.setItem('suvimma_client_name',clientName);
+      document.getElementById('clientCode').value=''; showLoggedIn(); showPage('daily',document.querySelector('.tab'));
+      await loadMyData();
+    } catch(e) { setStatus('loginStatus',e.message,'error'); }
+    finally {button.disabled=false;button.textContent='KIRJAUDU SISÄÄN';}
   }
-
-  // LIIKENNEVALOJEN NÄYTTÄMINEN
-  function trafficClass(status) {
-    const value = String(status || '').toLowerCase();
-    if (value === 'green' || value === 'vihrea' || value === 'vihreä') {
-      return 'traffic-green';
-    }
-    if (value === 'yellow' || value === 'keltainen') {
-      return 'traffic-yellow';
-    }
-    if (value === 'red' || value === 'punainen') {
-      return 'traffic-red';
-    }
-    return 'traffic-pending';
+  async function logoutClient() {
+    try { if(clientToken) await callApi('logout',{token:clientToken}); } catch(e) {}
+    showLoggedOut();
   }
-
-  function trafficLabel(status) {
-    const value = String(status || '').toLowerCase();
-    if (value === 'green' || value === 'vihrea' || value === 'vihreä') return 'Vihreä';
-    if (value === 'yellow' || value === 'keltainen') return 'Keltainen';
-    if (value === 'red' || value === 'punainen') return 'Punainen';
-    return 'Kerätään lähtötasoa';
+  function showPage(page, button) {
+    ['daily','workout','history','coach'].forEach(p=>document.getElementById(p+'Page').classList.toggle('hidden',p!==page));
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    if(button) button.classList.add('active');
+    if(page==='history') loadMyData();
   }
+  function getRadio(name) { const el=document.querySelector('input[name="'+name+'"]:checked'); return el?el.value:null; }
+  function getAreas() { return Array.from(document.querySelectorAll('input[name="jointArea"]:checked')).map(x=>x.value); }
+  function toggleNoPain() { if(document.getElementById('noJointPain').checked) document.querySelectorAll('input[name="jointArea"]').forEach(x=>x.checked=false); toggleJoint(); }
+  function toggleJoint() { const areas=getAreas(); if(areas.length) document.getElementById('noJointPain').checked=false; document.getElementById('jointDetails').classList.toggle('hidden',!areas.length); if(!areas.length){document.querySelectorAll('input[name="jointSeverity"]').forEach(x=>x.checked=false);document.getElementById('jointNote').value='';} }
 
-  function renderTraffic(data) {
-    const container = document.getElementById('trafficTable');
-
-    const athletes = (data.athletes || []).filter(a => a.latest);
-    if (!athletes.length) {
-      container.innerHTML = '<p class="note">Ei vielä urheilijoiden päivittäisiä vastauksia.</p>';
-      return;
-    }
-
-    container.innerHTML = athletes.map(a => {
-      const traffic = a.traffic || a.trafficLight || a.readiness || {};
-      const overall = traffic.overall || traffic.overallStatus || traffic.status || 'pending';
-      const jointStatus = traffic.jointStatus || traffic.joint || 'pending';
-
-      let metrics = traffic.metrics || traffic.variables || [];
-      if (!Array.isArray(metrics)) {
-        metrics = Object.keys(metrics).map(key => ({
-          key: key,
-          label: key,
-          ...(metrics[key] || {})
-        }));
-      }
-
-      const metricNames = {
-        sleepQuality: 'Uni',
-        sleepHours: 'Unen määrä',
-        stress: 'Stressi',
-        energy: 'Virkeys',
-        musclePain: 'Lihaskipu',
-        recovery: 'Palautuminen',
-        motivation: 'Motivaatio'
-      };
-
-      const metricHtml = metrics.map(m => {
-        const label = m.label || metricNames[m.key] || m.key || 'Muuttuja';
-        const status = m.status || m.traffic || 'pending';
-        const difference = m.difference ?? m.change ?? m.deviation;
-        const differenceText = difference === undefined || difference === null
-          ? ''
-          : ` (${Number(difference) > 0 ? '+' : ''}${fmt(difference)} vs. oma taso)`;
-        return `<span class="traffic-badge ${trafficClass(status)}">${safe(label)}: ${trafficLabel(status)}${safe(differenceText)}</span>`;
-      }).join('');
-
-      const jointText = traffic.jointLabel || traffic.jointMessage ||
-        (jointStatus === 'green' ? 'Ei tuntemuksia' :
-         jointStatus === 'pending' ? 'Ei vielä vertailutietoa' : 'Kehon/nivelten tuntemukset');
-
-      return `
-        <div class="traffic-athlete">
-          <div class="traffic-athlete-name">${safe(a.name)}</div>
-          <div>
-            <span class="traffic-badge ${trafficClass(overall)}">
-              Kokonaistilanne: ${trafficLabel(overall)}
-            </span>
-            <span class="traffic-badge ${trafficClass(jointStatus)}">
-              Nivelet/keho: ${trafficLabel(jointStatus)}
-            </span>
-          </div>
-          <div class="traffic-details">${metricHtml || '<span class="traffic-badge traffic-pending">Muuttujakohtaisia tietoja ei saatavilla</span>'}</div>
-          <div class="traffic-note">${safe(jointText)}</div>
-        </div>
-      `;
-    }).join('');
+  async function saveDaily() {
+    clearStatus('dailyStatus'); const button=document.getElementById('dailyButton'); const areas=getAreas();
+    const data={sleepQuality:getRadio('sleepQuality'),sleepHours:document.getElementById('sleepHours').value,stress:getRadio('stress'),energy:getRadio('energy'),musclePain:getRadio('musclePain'),jointAreas:areas,jointSeverity:areas.length?getRadio('jointSeverity'):null,jointNote:document.getElementById('jointNote').value,recovery:getRadio('recovery'),motivation:getRadio('motivation'),token:clientToken};
+    if([data.sleepQuality,data.stress,data.energy,data.musclePain,data.recovery,data.motivation].some(v=>v===null)||data.sleepHours===''){setStatus('dailyStatus','Täytä kaikki päivittäisen kyselyn kohdat.','error');return;}
+    if(areas.length&&!data.jointSeverity){setStatus('dailyStatus','Valitse tuntemuksen voimakkuus.','error');return;}
+    if(!areas.length&&!document.getElementById('noJointPain').checked){setStatus('dailyStatus','Valitse joko Ei tuntemuksia tai vähintään yksi kehonalue.','error');return;}
+    button.disabled=true;button.textContent='TALLENNETAAN...';
+    try { const result=await callApi('submitDaily',data);setStatus('dailyStatus',result.message,'success');document.querySelectorAll('#dailyPage input[type="radio"],#dailyPage input[type="checkbox"]').forEach(x=>x.checked=false);document.getElementById('sleepHours').value='';document.getElementById('jointNote').value='';document.getElementById('jointDetails').classList.add('hidden'); }
+    catch(e){setStatus('dailyStatus',e.message,'error');if(/kirjautuminen/i.test(e.message)) logoutClient();}
+    finally{button.disabled=false;button.textContent='TALLENNA VASTAUKSET';}
   }
-
-  function renderDashboard(data) {
-
-    document.getElementById('dashboard')
-      .classList.remove('hidden');
-
-    document.getElementById('athleteCount')
-      .textContent = data.athletes.length;
-
-    document.getElementById('dailyCount')
-      .textContent = data.dailyCount;
-
-    document.getElementById('workoutCount')
-      .textContent = data.workoutCount;
-
-    // PALAUTUMISEN LIIKENNEVALOT
-    renderTraffic(data);
-
-    // VIIMEISIMMÄT VASTAUKSET
-
-    document.getElementById('latestTable').innerHTML =
-      data.athletes.map(a => {
-
-        const latest = a.latest;
-
-        return `
-          <tr>
-            <td><strong>${safe(a.name)}</strong></td>
-            <td>${safe(a.group || '–')}</td>
-            <td>${safe(latest.date)}</td>
-            <td>${fmt(latest.recovery)}</td>
-            <td>${fmt(latest.energy)}</td>
-            <td>${fmt(latest.stress)}</td>
-          </tr>
-        `;
-
-      }).join('') || '<tr><td colspan="6">Ei vielä vastauksia.</td></tr>';
-
-    // 7 PÄIVÄN KESKIARVOT
-
-    document.getElementById('averageTable').innerHTML =
-      data.athletes.map(a => {
-
-        const v = a.averages;
-
-        return `
-          <tr>
-            <td><strong>${safe(a.name)}</strong></td>
-            <td>${fmt(v.sleepQuality)}</td>
-            <td>${fmt(v.stress)}</td>
-            <td>${fmt(v.energy)}</td>
-            <td>${fmt(v.musclePain)}</td>
-            <td>${fmt(v.recovery)}</td>
-            <td>${fmt(v.motivation)}</td>
-            <td>${fmt(v.sleepHours)}</td>
-            <td>${fmt(v.jointSeverity)}</td>
-          </tr>
-        `;
-
-      }).join('') || '<tr><td colspan="9">Ei vielä tietoja.</td></tr>';
-
-    // HARJOITUKSET
-
-    document.getElementById('workoutTable').innerHTML =
-      data.workouts.map(w => {
-
-        return `
-          <tr>
-            <td>${safe(w.name)}</td>
-            <td>${safe(w.date)}</td>
-            <td>${fmt(w.rpe)}</td>
-            <td>${safe(w.duration)} min</td>
-            <td><strong>${safe(w.load)} AU</strong></td>
-          </tr>
-        `;
-
-      }).join('') || '<tr><td colspan="5">Ei vielä harjoituksia.</td></tr>';
-
+  async function saveWorkout() {
+    clearStatus('workoutStatus');const button=document.getElementById('workoutButton');const rpe=getRadio('rpe');const duration=document.getElementById('duration').value;
+    if(rpe===null||duration===''){setStatus('workoutStatus','Täytä RPE ja harjoituksen kesto.','error');return;}
+    button.disabled=true;button.textContent='TALLENNETAAN...';
+    try{const result=await callApi('submitWorkout',{rpe,duration,token:clientToken});setStatus('workoutStatus',result.message+' Kuormitus: '+result.load+' AU.','success');document.querySelectorAll('input[name="rpe"]').forEach(x=>x.checked=false);document.getElementById('duration').value='';}
+    catch(e){setStatus('workoutStatus',e.message,'error');if(/kirjautuminen/i.test(e.message)) logoutClient();}
+    finally{button.disabled=false;button.textContent='TALLENNA HARJOITUS';}
   }
+  async function loadMyData() {
+    if(!clientToken)return;clearStatus('historyStatus');setStatus('historyStatus','Haetaan omia tietoja...','success');
+    try{const d=await callApi('getMyData',{token:clientToken});document.getElementById('myDashboard').classList.remove('hidden');
+      document.getElementById('avg7Recovery').textContent=fmt(d.averages7.recovery)+'/5';document.getElementById('avg28Recovery').textContent=fmt(d.averages28.recovery)+'/5';document.getElementById('avg7Energy').textContent=fmt(d.averages7.energy)+'/5';document.getElementById('avg7Sleep').textContent=fmt(d.averages7.sleepHours)+' h';
+      document.getElementById('myDailyTable').innerHTML=d.daily.map(x=>`<tr><td>${safe(x.date)}</td><td>${fmt(x.sleepQuality)}</td><td>${fmt(x.energy)}</td><td>${fmt(x.recovery)}</td><td>${fmt(x.stress)}</td></tr>`).join('')||'<tr><td colspan="5">Ei vielä vastauksia.</td></tr>';
+      document.getElementById('myWorkoutTable').innerHTML=d.workouts.map(x=>`<tr><td>${safe(x.date)}</td><td>${fmt(x.rpe)}</td><td>${safe(x.duration)} min</td><td><strong>${safe(x.load)} AU</strong></td></tr>`).join('')||'<tr><td colspan="4">Ei vielä harjoituksia.</td></tr>';
+      setStatus('historyStatus','Omat tiedot päivitetty.','success');
+    }catch(e){setStatus('historyStatus',e.message,'error');if(/kirjautuminen/i.test(e.message))logoutClient();}
+  }
+  async function loadCoach() {
+    clearStatus('coachStatus');const pin=document.getElementById('coachPin').value;if(!pin){setStatus('coachStatus','Anna PIN-koodi.','error');return;}
+    coachPin=pin;setStatus('coachStatus','Haetaan valmentajan tietoja...','success');
+    try{const data=await callApi('getCoachData',{pin});setStatus('coachStatus','Tiedot ladattu.','success');renderDashboard(data);document.getElementById('clientAdmin').classList.remove('hidden');await loadClients();}
+    catch(e){document.getElementById('dashboard').classList.add('hidden');document.getElementById('clientAdmin').classList.add('hidden');setStatus('coachStatus',e.message,'error');}
+  }
+  async function createClient(){clearStatus('newClientStatus');document.getElementById('createdCodeBox').classList.add('hidden');const name=document.getElementById('newClientName').value.trim();const group=document.getElementById('newClientGroup').value.trim();if(!name){setStatus('newClientStatus','Kirjoita asiakkaan nimi.','error');return;}
+    try{const r=await callApi('createClient',{pin:coachPin,name,group});const box=document.getElementById('createdCodeBox');box.className='card';box.innerHTML='<strong>Asiakaskoodi – toimita asiakkaalle turvallisesti</strong><p style="font-size:23px;letter-spacing:2px;color:var(--green)">'+safe(r.code)+'</p><button class="small-btn" onclick="copyNewCode()">KOPIOI KOODI</button><p class="note">Koodi näytetään vain nyt. Sitä ei voi palauttaa rekisteristä.</p>';window.newClientCode=r.code;document.getElementById('newClientName').value='';document.getElementById('newClientGroup').value='';setStatus('newClientStatus',r.message,'success');await loadClients();}
+    catch(e){setStatus('newClientStatus',e.message,'error');}
+  }
+  function copyNewCode(){if(window.newClientCode)navigator.clipboard?.writeText(window.newClientCode);}
+  async function loadClients(){if(!coachPin)return;try{const list=await callApi('getClients',{pin:coachPin});document.getElementById('clientList').innerHTML=list.map(c=>`<div class="client-row"><div><strong>${safe(c.name)}</strong><br><small>${c.active?'Aktiivinen':'Suljettu'} · ${safe(c.created)}</small></div><button class="small-btn ${c.active?'danger-btn':''}" onclick="toggleClient('${safe(c.id)}',${!c.active})">${c.active?'Sulje pääsy':'Avaa pääsy'}</button></div>`).join('')||'<p class="note">Asiakkaita ei vielä ole.</p>';}
+    catch(e){document.getElementById('clientList').textContent=e.message;}}
+  async function toggleClient(id,active){try{await callApi('setClientActive',{pin:coachPin,id,active});await loadClients();}catch(e){alert(e.message);}}
 
+  function trafficClass(status){const v=String(status||'').toLowerCase();return v==='green'?'traffic-green':v==='yellow'?'traffic-yellow':v==='red'?'traffic-red':'traffic-pending';}
+  function trafficLabel(status){return status==='green'?'Vihreä':status==='yellow'?'Keltainen':status==='red'?'Punainen':'Kerätään lähtötasoa';}
+  function renderTraffic(data){const container=document.getElementById('trafficTable');const athletes=(data.athletes||[]).filter(a=>a.latest);if(!athletes.length){container.innerHTML='<p class="note">Ei vielä vastauksia.</p>';return;}container.innerHTML=athletes.map(a=>{const t=a.traffic||{};const metrics=Object.values(t.metrics||{}).map(m=>`<span class="traffic-badge ${trafficClass(m.status)}">${safe(m.label)}: ${trafficLabel(m.status)}</span>`).join('');return `<div class="traffic-athlete"><strong>${safe(a.name)}</strong><div><span class="traffic-badge ${trafficClass(t.overall)}">Kokonaistilanne: ${trafficLabel(t.overall)}</span></div><div>${metrics}</div><div class="traffic-note">${safe(t.jointLabel||'')}</div></div>`;}).join('');}
+  function renderDashboard(data){document.getElementById('dashboard').classList.remove('hidden');document.getElementById('athleteCount').textContent=data.athletes.length;document.getElementById('dailyCount').textContent=data.dailyCount;document.getElementById('workoutCount').textContent=data.workoutCount;renderTraffic(data);
+    document.getElementById('latestTable').innerHTML=data.athletes.map(a=>`<tr><td><strong>${safe(a.name)}</strong></td><td>${safe(a.group||'–')}</td><td>${safe(a.latest.date)}</td><td>${fmt(a.latest.recovery)}</td><td>${fmt(a.latest.energy)}</td><td>${fmt(a.latest.stress)}</td></tr>`).join('')||'<tr><td colspan="6">Ei vielä vastauksia.</td></tr>';
+    document.getElementById('averageTable').innerHTML=data.athletes.map(a=>{const v=a.averages;return `<tr><td><strong>${safe(a.name)}</strong></td><td>${fmt(v.sleepQuality)}</td><td>${fmt(v.stress)}</td><td>${fmt(v.energy)}</td><td>${fmt(v.musclePain)}</td><td>${fmt(v.recovery)}</td><td>${fmt(v.motivation)}</td><td>${fmt(v.sleepHours)}</td><td>${fmt(v.jointSeverity)}</td></tr>`;}).join('')||'<tr><td colspan="9">Ei vielä tietoja.</td></tr>';
+    document.getElementById('workoutTable').innerHTML=data.workouts.map(w=>`<tr><td>${safe(w.name)}</td><td>${safe(w.date)}</td><td>${fmt(w.rpe)}</td><td>${safe(w.duration)} min</td><td><strong>${safe(w.load)} AU</strong></td></tr>`).join('')||'<tr><td colspan="5">Ei vielä harjoituksia.</td></tr>';
+  }
+  window.addEventListener('load',()=>{if(clientToken&&clientName){showLoggedIn();loadMyData();}});
 </script>
 
 <script>
