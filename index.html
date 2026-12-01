@@ -500,6 +500,140 @@
     .tab { min-width:0; }
     @media(max-width:420px){ .tab{font-size:10px;padding:12px 3px;} .history-grid{grid-template-columns:1fr 1fr;} }
 
+
+    /* Suvimma brand refresh: charcoal, warm white and terracotta */
+    :root {
+      --bg: #f3f0ec;
+      --card: #fffdfa;
+      --dark: #242321;
+      --green: #b86f54;
+      --green-dark: #92513d;
+      --muted: #77716c;
+      --border: #e4dcd5;
+      --red: #b94b48;
+    }
+    body { background: var(--bg); color: #292623; }
+    header {
+      background: #242321;
+      color: #fffaf5;
+      border: 1px solid #49423d;
+      border-radius: 22px;
+      padding: 22px 22px 20px;
+    }
+    header p { color: #d3c8c0; }
+    .brand-mark { display:flex; flex-direction:column; align-items:flex-start; width:160px; margin-bottom:8px; color:#d18b6e; }
+    .brand-emblem { width:92px; height:80px; overflow:visible; }
+    .brand-svg-name { font-family:Arial,sans-serif; font-size:22px; font-weight:800; letter-spacing:1.4px; fill:currentColor; }
+    .brand-script { font-family:Georgia,serif; font-style:italic; font-size:19px; line-height:1; margin-top:-8px; margin-left:3px; color:#f0d8ca; }
+    .card { background:var(--card); border-color:var(--border); box-shadow:0 5px 20px rgba(49,37,29,.045); }
+    .tab { background:#e9e2dc; color:#514943; }
+    .tab.active { background:#b86f54; color:#fffaf6; }
+    button.primary, .primary { background:#b86f54; color:#fffaf6; border-color:#b86f54; }
+    button.primary:hover, .primary:hover { background:#a35d45; }
+    button.secondary, .secondary { background:#34312e; color:#fffaf6; border-color:#514943; }
+    .small-btn { background:#eee7e1; color:#403832; border-color:#d8cbc1; }
+    .danger-btn { border-color:#a85c55; background:#f7e9e6; color:#873d38; }
+    input, select, textarea { background:#fffdfa; color:#292623; border-color:#d8cec6; }
+    input:focus, select:focus, textarea:focus { border-color:#b86f54; box-shadow:0 0 0 3px rgba(184,111,84,.13); }
+    .history-stat { background:#f2ebe5; border-color:#e0d4ca; }
+    .history-stat strong { color:#a85f47; }
+    .note, .subtitle, .muted, .scale-hint { color:#77716c; }
+    .question, .coach-section { border-color:#e4dcd5; }
+    .status.success { color:#477354; }
+    footer { color:#8a817a; }
+    a { color:#9c563f; }
+    @media (max-width:480px) {
+      header { padding:19px 17px; }
+      .brand-mark { width:135px; }
+      .brand-emblem { width:80px; height:70px; }
+      .brand-script { font-size:17px; }
+    }
+
+    /* Contrast fix: readable login panel and code field */
+    #loginPanel {
+      background: #fffdfa;
+      color: #292623;
+      border: 1px solid #d8cec6;
+    }
+    #loginPanel h2,
+    #loginPanel label {
+      color: #292623;
+    }
+    #loginPanel .subtitle,
+    #loginPanel .note {
+      color: #5f5852;
+    }
+    #loginPanel input#clientCode {
+      background: #ffffff;
+      color: #242321;
+      border: 2px solid #8e7568;
+      caret-color: #242321;
+    }
+    #loginPanel input#clientCode::placeholder {
+      color: #665c55;
+      opacity: 1;
+    }
+    #loginPanel input#clientCode:focus {
+      outline: 3px solid rgba(184,111,84,.22);
+      border-color: #92513d;
+    }
+    #loginPanel .primary {
+      background: #a85f47;
+      color: #ffffff;
+      border: 1px solid #92513d;
+    }
+
+
+    /* Yhtenäinen Suvimma-ilme kaikkiin näkymiin */
+    :root {
+      --bg: #f5f1ed;
+      --card: #fffdfa;
+      --dark: #292623;
+      --green: #b86f54;
+      --green-dark: #92513d;
+      --muted: #6f6862;
+      --border: #e4d9d1;
+      --red: #b94d43;
+    }
+    body { background: #f5f1ed; color: #292623; }
+    header { background: #292623; color: #fffaf6; border-color: #51463f; }
+    .brand-mark { color: #d18b6e; }
+    .brand-script { color: #f0d8ca; }
+    .tabs { gap: 8px; }
+    .tab { background: #eee5de; color: #443a34; border: 1px solid #dfd1c7; }
+    .tab.active { background: #a85f47; color: #fff; border-color: #92513d; }
+    .card, #loginPanel { background: #fffdfa; color: #292623; border-color: #e4d9d1; box-shadow: 0 5px 20px rgba(49,37,29,.055); }
+    h2, h3, label, strong { color: #292623; }
+    .subtitle, .note, .scale-hint, .muted, .history-stat small { color: #6f6862; }
+    input, select, textarea { background: #fff; color: #292623; border: 1px solid #cfc1b7; }
+    input::placeholder, textarea::placeholder { color: #776d66; opacity: 1; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: #a85f47; box-shadow: 0 0 0 3px rgba(168,95,71,.16); }
+    .scale span, .choice { background: #f3ece6; color: #403832; border: 1px solid #dfd1c7; }
+    .scale input:checked + span { background: #a85f47; color: #fff; border-color: #92513d; }
+    .primary, button.primary { background: #a85f47; color: #fff; border: 1px solid #92513d; }
+    .primary:hover, button.primary:hover { background: #92513d; }
+    .secondary, button.secondary { background: #34312e; color: #fffaf6; border: 1px solid #514943; }
+    .small-btn { background: #eee7e1; color: #403832; border-color: #d8cbc1; }
+    .danger-btn { background: #f7e9e6; color: #873d38; border-color: #d9aaa3; }
+    .history-stat { background: #f3ece6; border-color: #e0d4ca; }
+    .history-stat strong { color: #a85f47; }
+    .dashboard-table { background: #fffdfa; }
+    .dashboard-table th, .dashboard-table td { color: #39332e; border-color: #e4d9d1; }
+    .dashboard-table th { background: #f0e7e0; color: #754431; }
+    .table-wrap { border-color: #e4d9d1; }
+    .coach-section, .question { border-color: #e4d9d1; }
+    .traffic-athlete { background: #f7f1ec; border-color: #e4d9d1; color: #292623; }
+    .traffic-note { color: #6f6862; }
+    .status.success { color: #356b45; }
+    .status.error { color: #a33e36; }
+    footer { color: #81766e; }
+    @media (max-width: 480px) {
+      .container { padding: 14px 11px 32px; }
+      .card { padding: 16px; }
+      .tab { font-size: 10px; }
+      .dashboard-table th, .dashboard-table td { padding: 8px 6px; font-size: 12px; }
+    }
+
   </style>
 </head>
 
@@ -508,7 +642,14 @@
 <div class="container">
 
   <header>
-    <div class="brand">SUVIMMA</div>
+    <div class="brand-mark" aria-label="Suvimma Personal Trainer">
+      <svg class="brand-emblem" viewBox="0 0 220 190" role="img" aria-label="Suvimma tunnus">
+        <path d="M110 8 L194 56 L194 134 L110 182 L26 134 L26 56 Z" fill="none" stroke="currentColor" stroke-width="2.5"/>
+        <path d="M110 18 L184 60 L184 128 L110 170 L36 128 L36 60 Z" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 5"/>
+        <text x="110" y="101" text-anchor="middle" class="brand-svg-name">SUVIMMA</text>
+      </svg>
+      <span class="brand-script">Personal Trainer</span>
+    </div>
     <h1>VALMENNUSSEURANTA</h1>
     <p>Hyvinvointi • Palautuminen • Harjoittelu</p>
   </header>
